@@ -1,43 +1,67 @@
+
 {
-  "family": "the-swagger-web",
+  "family": "the-swagger-api",
   "networkMode": "awsvpc",
   "requiresCompatibilities": ["FARGATE"],
-  "cpu": "256",
-  "memory": "512",
-  "executionRoleArn": "arn:aws:iam::559050236729:role/ecsTaskExecutionRole",
-  "taskRoleArn": "arn:aws:iam::559050236729:role/ecsTaskRole",
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::298253561342:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::298253561342:role/ecsTaskRole",
   "containerDefinitions": [
     {
-      "name": "the-swagger-web",
-      "image": "559050236729.dkr.ecr.us-east-1.amazonaws.com/the-swagger-web:latest",
+      "name": "the-swagger-api",
+      "image": "298253561342.dkr.ecr.ap-southeast-2.amazonaws.com/the-swagger-api:latest",
       "essential": true,
       "portMappings": [
         {
-          "containerPort": 4000,
+          "containerPort": 4200,
           "protocol": "tcp"
         }
       ],
       "environment": [
-        { "name": "NODE_ENV", "value": "production" },
-        { "name": "PORT", "value": "4000" },
-        { "name": "HOSTNAME", "value": "0.0.0.0" },
         {
-          "name": "NEXT_PUBLIC_API_URL",
-          "value": "http://YOUR_ALB_DNS/api/v1"
+          "name": "NODE_ENV",
+          "value": "production"
+        },
+        {
+          "name": "PORT",
+          "value": "4200"
+        },
+        {
+          "name": "JWT_EXPIRES_IN",
+          "value": "7d"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "DATABASE_URL",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:298253561342:secret:the-swagger/database-url-PAtrBm"
+        },
+        {
+          "name": "JWT_SECRET",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:298253561342:secret:the-swagger/jwt-secret-PX8nvP"
+        },
+        {
+          "name": "COOKIE_SECRET",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:298253561342:secret:the-swagger/cookie-secret-nyEIYc"
+        },
+        {
+          "name": "CORS_ORIGIN",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:298253561342:secret:the-swagger/cors-origin-dK9MoF"
         }
       ],
       "logConfiguration": {
         "logDriver": "awslogs",
         "options": {
-          "awslogs-group": "/ecs/the-swagger-web",
-          "awslogs-region": "us-east-1",
+          "awslogs-group": "/ecs/the-swagger-api",
+          "awslogs-region": "ap-southeast-2",
           "awslogs-stream-prefix": "ecs"
         }
       },
       "healthCheck": {
         "command": [
           "CMD-SHELL",
-          "wget -qO- http://localhost:4000 || exit 1"
+          "wget -qO- http://localhost:4200/api/v1/health || exit 1"
         ],
         "interval": 30,
         "timeout": 5,
