@@ -14,7 +14,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/.npmrc ./.npmrc
 COPY . .
 ENV API_BASE_URL=http://the-swagger-api:4200
-RUN pnpm --filter @the-swagger/web install --frozen-lockfile
+
 RUN pnpm --filter @the-swagger/shared build 2>/dev/null || true
 RUN pnpm --filter @the-swagger/web build
 
